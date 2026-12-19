@@ -7,8 +7,8 @@ import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import FavoritePage from "./Pages/Favorite";
 
-import ProtectedRoute from "./components/ProtectedRoute";
-import Layout from "./components/Index/Layout";
+import ProtectedRoute from "./components/Common/ProtectedRoute";
+import Layout from "./components/Layout/Layout";
 
 import "./Styling/index.css";
 
