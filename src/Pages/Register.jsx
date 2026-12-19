@@ -7,7 +7,7 @@ export default function Register() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    displayName: "",
+    name: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -32,7 +32,7 @@ export default function Register() {
 
     setError("");
 
-    const name = form.displayName.trim();
+    const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
 
     // Validate display name
@@ -114,20 +114,19 @@ export default function Register() {
           onSubmit={handleSubmit}
           className="register-form"
         >
-          <label htmlFor="displayName">
-            Display name
-          </label>
-          <input
-            id="displayName"
-            type="text"
-            name="displayName"
-            value={form.displayName}
-            onChange={handleChange}
-            autoComplete="name"
-            minLength={2}
-            maxLength={80}
-            required
-          />
+          <label htmlFor="name">Full name</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              placeholder="Enter your full name"
+              value={form.name}
+              onChange={handleChange}
+              autoComplete="name"
+              minLength={2}
+              maxLength={80}
+              required
+            />
 
           <label htmlFor="email">Email</label>
           <input
