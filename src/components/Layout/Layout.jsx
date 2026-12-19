@@ -1,19 +1,23 @@
-
 import { useLocation } from "react-router-dom";
 import Header from "./Header";
+import Footer from "./Footer";
 
 function Layout({ children }) {
   const location = useLocation();
 
-  const hideHeader =
+  const hideLayout =
     location.pathname === "/login" ||
     location.pathname === "/register";
 
   return (
-    <div>
-      {!hideHeader && <Header />}
+    <div className="site-layout">
+      {!hideLayout && <Header />}
 
-      <main>{children}</main>
+      <main className="site-main">
+        {children}
+      </main>
+
+      {!hideLayout && <Footer />}
     </div>
   );
 }

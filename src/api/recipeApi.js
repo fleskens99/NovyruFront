@@ -1,19 +1,59 @@
 import api from "./axiosApi";
 
-// Reuse the recipe request when switching between Home and Favorites.
-let recipesPromise;
+const PAGE_SIZE = 9;
+const recipesCache = new Map();
 
-export function getRecipes() {
-  if (!recipesPromise) {
-    recipesPromise = api.get('/recipes').then(({ data }) => {
-      const recipes = Array.isArray(data) ? data : data?.data;
-      if (!Array.isArray(recipes)) throw new Error('Invalid recipe response');
-      return recipes;
-    }).catch((error) => {
-      recipesPromise = null; // A failed request can be retried next time.
-      throw error;
-    });
+// Cache each recipe page separately.
+export function getRecipes(page = 1) {
+  if (!Number.isInteger(page) || page < 1) {
+    return Promise.reject(new Error("Invalid recipe page"));
   }
-  return recipesPromise;
+
+  if (!recipesCache.has(page)) {
+    const promise = api
+      .get("/recipes", {
+        params: {
+          page,
+          per_page: PAGE_SIZE,
+        },
+      })
+      .then(({ data }) => {
+        const recipes = data?.data;
+        const meta = data?.meta;
+
+        const currentPage = meta?.current_page;
+        const totalPages = meta?.last_page;
+
+        if (
+          !Array.isArray(recipes) ||
+          !Number.isInteger(currentPage) ||
+          !Number.isInteger(totalPages) ||
+          totalPages < 1
+        ) {
+          throw new Error(
+            "Invalid paginated recipe response"
+          );
+        }
+
+        if (currentPage !== page) {
+          throw new Error(
+            `Requested recipe page ${page}, but received page ${currentPage}`
+          );
+        }
+
+        return {
+          recipes,
+          currentPage,
+          totalPages,
+        };
+      })
+      .catch((error) => {
+        recipesCache.delete(page);
+        throw error;
+      });
+
+    recipesCache.set(page, promise);
+  }
+
+  return recipesCache.get(page);
 }
-  

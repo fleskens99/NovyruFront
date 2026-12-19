@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Recipes from "../components/BasicRecipeInformation/Recipes";
+import Recipes from "../features/recipe/Recipes";
 import "../Styling/Favorite.css";
 
 export default function FavoritePage() {
