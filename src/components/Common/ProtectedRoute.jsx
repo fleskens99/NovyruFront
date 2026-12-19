@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { getCurrentUser } from "../api/helper/auth";
+import { getCurrentUser } from "../../api/helper/auth";
 
 export default function ProtectedRoute({ children }) {
   const location = useLocation();

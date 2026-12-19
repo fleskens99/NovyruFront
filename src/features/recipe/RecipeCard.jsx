@@ -1,5 +1,5 @@
-
 import "../../Styling/RecipeCard.css";
+import RecipeImage from "./RecipeImage";
 
 function RecipeCard({ recipe, onClose }) {
   return (
@@ -16,13 +16,10 @@ function RecipeCard({ recipe, onClose }) {
         </button>
 
         {/* Recipe image */}
-        {recipe.image_url && (
-          <img
-            className="card-hero"
-            src={recipe.image_url}
-            alt={recipe.name}
-          />
-        )}
+        <RecipeImage  
+          recipe={recipe}
+          className="card-hero"
+        />
 
         <div className="card-body">
           {/* Category */}

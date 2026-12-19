@@ -1,12 +1,11 @@
-
 import { Link, useLocation } from "react-router-dom";
 import { getCurrentUser } from "../../api/helper/auth";
 import "../../Styling/Header.css";
 
-import logo from "../../assets/Layout/Logo-Layout.png";
-import favoritesIcon from "../../assets/Layout/Favorite-Layout.png";
-import shoppingListIcon from "../../assets/Layout/Shopping-Cart-Layout.png";
-import accountIcon from "../../assets/Layout/Account-Layout.png";
+import logo from "../../assets/global/Logo-Layout.png";
+import favoritesIcon from "../../assets/global/Favorite-Layout.png";
+import shoppingListIcon from "../../assets/global/Shopping-Cart-Layout.png";
+import accountIcon from "../../assets/global/Account-Layout.png";
 
 function Header() {
   // Subscribe to route changes so the header updates
