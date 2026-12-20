@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { getAccountData } from "../api/accountApi";
 import { getCurrentUser } from "../api/helper/auth";
+import { logoutUser } from "../api/userApi";
 
 import Recipes from "../features/recipe/Recipes";
 
@@ -46,6 +47,12 @@ export default function AccountPage({ onCreateRecipe }) {
 
   const [showCreationNotice, setShowCreationNotice] =
     useState(false);
+
+  const [isLoggingOut, setIsLoggingOut] =
+    useState(false);
+
+  const [logoutError, setLogoutError] =
+    useState("");
 
   // Load account information from the backend
 
@@ -115,6 +122,47 @@ export default function AccountPage({ onCreateRecipe }) {
     setRequestId((id) => id + 1);
   }
 
+  // Log out the current user
+
+  async function handleLogout() {
+
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+
+      // End the backend authentication session
+
+      await logoutUser();
+
+      // Remove the locally stored user
+
+      sessionStorage.removeItem("user");
+
+      // Redirect to the login page
+
+      navigate("/login", {
+        replace: true,
+      });
+
+    } catch (error) {
+
+      console.error("Failed to log out:", error);
+
+      setLogoutError(
+        "Could not log out. Please try again."
+      );
+
+    } finally {
+
+      setIsLoggingOut(false);
+    }
+  }
+
   // Connect recipe creation later
 
   function createRecipe() {
@@ -126,18 +174,48 @@ export default function AccountPage({ onCreateRecipe }) {
     } else {
 
       setShowCreationNotice(true);
-
     }
   }
 
   return (
+
     <div className="account-page">
 
       <div className="account-container">
 
-        <h1 className="account-title">
-          Your account
-        </h1>
+        {/* Account heading and logout button */}
+
+        <div className="account-header">
+
+          <h1 className="account-title">
+            Your account
+          </h1>
+
+          <button
+            type="button"
+            className="account-logout-btn"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+          >
+
+            {isLoggingOut ? "Logging out..." : "Log out"}
+
+          </button>
+
+        </div>
+
+        {/* Logout error */}
+
+        {logoutError && (
+
+          <p
+            className="account-logout-error"
+            role="alert"
+          >
+            {logoutError}
+          </p>
+
+        )}
 
         {/* Loading state */}
 
@@ -194,6 +272,7 @@ export default function AccountPage({ onCreateRecipe }) {
       </div>
 
     </div>
+
   );
 }
 
@@ -348,5 +427,6 @@ function AccountContent({
       </section>
 
     </>
+
   );
 }
