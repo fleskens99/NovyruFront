@@ -1,0 +1,352 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { getAccountData } from "../api/accountApi";
+import { getCurrentUser } from "../api/helper/auth";
+
+import Recipes from "../features/recipe/Recipes";
+
+import "../Styling/Account.css";
+
+function AccountStat({ icon, value, label }) {
+
+  return (
+    <li className="account-stat">
+
+      <span
+        className="account-stat-icon"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+
+      <strong className="account-stat-value">
+        {value}
+      </strong>
+
+      <span className="account-stat-label">
+        {label}
+      </span>
+
+    </li>
+  );
+}
+
+export default function AccountPage({ onCreateRecipe }) {
+
+  const navigate = useNavigate();
+
+  const userId = getCurrentUser()?.id;
+
+  const [request, setRequest] = useState({
+    status: "loading",
+  });
+
+  const [requestId, setRequestId] = useState(0);
+
+  const [showCreationNotice, setShowCreationNotice] =
+    useState(false);
+
+  // Load account information from the backend
+
+  useEffect(() => {
+
+    const controller = new AbortController();
+
+    getAccountData(userId, {
+      signal: controller.signal,
+    })
+      .then((data) => {
+
+        if (!controller.signal.aborted) {
+
+          setRequest({
+            status: "success",
+            data,
+          });
+
+        }
+      })
+      .catch((error) => {
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        // Handle expired authentication sessions
+
+        if (error.response?.status === 401) {
+
+          sessionStorage.removeItem("user");
+
+          navigate("/login", {
+            replace: true,
+            state: {
+              message: "Your session has expired. Please log in again.",
+              from: "/account",
+            },
+          });
+
+          return;
+        }
+
+        // Handle other API errors
+
+        console.error("Failed to load account:", error);
+
+        setRequest({
+          status: "error",
+        });
+
+      });
+
+    return () => controller.abort();
+
+  }, [userId, requestId, navigate]);
+
+  // Retry if loading fails
+
+  function retry() {
+
+    setRequest({ status: "loading" });
+
+    setShowCreationNotice(false);
+
+    setRequestId((id) => id + 1);
+  }
+
+  // Connect recipe creation later
+
+  function createRecipe() {
+
+    if (onCreateRecipe) {
+
+      onCreateRecipe();
+
+    } else {
+
+      setShowCreationNotice(true);
+
+    }
+  }
+
+  return (
+    <div className="account-page">
+
+      <div className="account-container">
+
+        <h1 className="account-title">
+          Your account
+        </h1>
+
+        {/* Loading state */}
+
+        {request.status === "loading" && (
+
+          <div
+            className="account-panel account-message"
+            role="status"
+          >
+            Loading your account...
+          </div>
+
+        )}
+
+        {/* Error state */}
+
+        {request.status === "error" && (
+
+          <div
+            className="account-panel account-message"
+            role="alert"
+          >
+
+            <h2>Couldn't load your account</h2>
+
+            <p>
+              Please check your connection and try again.
+            </p>
+
+            <button
+              type="button"
+              className="btn-orange"
+              onClick={retry}
+            >
+              Try again
+            </button>
+
+          </div>
+
+        )}
+
+        {/* Account information */}
+
+        {request.status === "success" && (
+
+          <AccountContent
+            {...request.data}
+            onCreateRecipe={createRecipe}
+            showCreationNotice={showCreationNotice}
+          />
+
+        )}
+
+      </div>
+
+    </div>
+  );
+}
+
+function AccountContent({
+  user,
+  statistics,
+  recipes,
+  onCreateRecipe,
+  showCreationNotice,
+}) {
+
+  const hasRecipes = statistics.recipesCreated > 0;
+
+  return (
+    <>
+
+      {/* Profile information */}
+
+      <section
+        className="account-panel account-profile"
+        aria-label="Profile information"
+      >
+
+        <div
+          className="account-avatar"
+          aria-hidden="true"
+        >
+          {user.name.trim().charAt(0).toUpperCase()}
+        </div>
+
+        <div className="account-profile-info">
+
+          <h2>{user.name}</h2>
+
+          <p>{user.email}</p>
+
+          <p className="account-profile-note">
+            Your personal recipes are kept here with your account.
+          </p>
+
+        </div>
+
+      </section>
+
+      {/* Statistics from the backend */}
+
+      <ul
+        className="account-stats"
+        aria-label="Recipe statistics"
+      >
+
+        <AccountStat
+          icon="▤"
+          value={statistics.recipesCreated}
+          label="Recipes you created"
+        />
+
+        <AccountStat
+          icon="☆"
+          value={statistics.recipesFavorited}
+          label="Recipes you favorited"
+        />
+
+        <AccountStat
+          icon="◷"
+          value={`${statistics.totalMinutes} min`}
+          label="Minutes across your recipes"
+        />
+
+      </ul>
+
+      {/* User recipes */}
+
+      <section
+        className="account-recipes"
+        aria-labelledby="account-recipes-title"
+      >
+
+        <div className="account-recipes-header">
+
+          <div>
+
+            <h2 id="account-recipes-title">
+              Your recipes
+            </h2>
+
+            <p>Keep all your own dishes in one place.</p>
+
+          </div>
+
+          {/* Only display + New when recipes exist */}
+
+          {hasRecipes && (
+
+            <button
+              className="btn-orange account-create-btn"
+              type="button"
+              onClick={onCreateRecipe}
+            >
+
+              <span
+                className="account-plus"
+                aria-hidden="true"
+              >
+                +
+              </span>
+
+              New
+
+            </button>
+
+          )}
+
+        </div>
+
+        {showCreationNotice && (
+
+          <p
+            className="account-creation-notice"
+            role="status"
+          >
+            Recipe creation is not available yet.
+          </p>
+
+        )}
+
+        {/* Reuse the general Recipes component */}
+
+        {hasRecipes ? (
+
+          <Recipes
+            recipes={recipes}
+            showFavoriteButton={false}
+          />
+
+        ) : (
+
+          <div className="account-empty">
+
+            <button
+              className="btn-orange account-create-btn"
+              type="button"
+              onClick={onCreateRecipe}
+            >
+              Create new recipe
+            </button>
+
+          </div>
+
+        )}
+
+      </section>
+
+    </>
+  );
+}

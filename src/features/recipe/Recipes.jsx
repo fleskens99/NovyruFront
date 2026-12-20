@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import { getRecipes } from "../../api/recipeApi";
+import RecipeImage from "./RecipeImage";
 
 import {
   getFavorites,
@@ -12,50 +13,74 @@ import {
 
 import { getCurrentUser } from "../../api/helper/auth";
 import RecipeCard from "./RecipeCard";
-import RecipeImage from "./RecipeImage";
 
 import "../../Styling/Recipe.css";
 
-function Recipes({ onlyFavorites = false, emptyState = null }) {
+function Recipes({
+  onlyFavorites = false,
+  emptyState = null,
+  recipes: suppliedRecipes,
+  showFavoriteButton = true,
+}) {
+
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Recipe and favorite state.
-  const [recipes, setRecipes] = useState([]);
+  const [fetchedRecipes, setRecipes] = useState([]);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [selectedRecipeId, setSelectedRecipeId] = useState(null);
   const [busyIds, setBusyIds] = useState([]);
-
-  // Loading and error state.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [loadError, setLoadError] = useState("");
-  const [favoritesLoadError, setFavoritesLoadError] = useState(false);
 
-  // Pagination state.
-  const [page, setPage] = useState(1);
+  const [favoritesLoadError, setFavoritesLoadError] =
+    useState(false);
+
+  // Pagination states
+
+  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [retryCount, setRetryCount] = useState(0);
 
-  // Load recipes and the logged-in user's favorites.
+  // Allow other pages to provide their own recipes
+
+  const hasSuppliedRecipes = Array.isArray(suppliedRecipes);
+
+  const displayOnly =
+    hasSuppliedRecipes && !showFavoriteButton;
+
+  const recipes = hasSuppliedRecipes
+    ? suppliedRecipes
+    : fetchedRecipes;
+
+  // Load recipes and favorites when required
+
   useEffect(() => {
+
+    // Account page already receives recipes from its API.
+    // No additional recipe or favorite API call is necessary.
+
+    if (displayOnly) return;
+
     let active = true;
 
     async function loadRecipes() {
+
       setLoading(true);
       setError("");
-      setLoadError("");
       setFavoritesLoadError(false);
-      setRecipes([]);
-      setSelectedRecipeId(null);
 
       try {
+
         const user = getCurrentUser();
 
-        if (onlyFavorites) {
-          // Favorites page: retrieve recipes from MySQL.
+        // Favorites page
+
+        if (onlyFavorites && !hasSuppliedRecipes) {
+
           if (!user) {
+
             if (active) {
+              setRecipes([]);
               setFavoriteIds([]);
             }
 
@@ -73,30 +98,35 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
           setFavoriteIds(
             savedRecipes.map((recipe) => Number(recipe.id))
           );
+
         } else {
-          // Homepage: retrieve the selected recipe page.
-          const recipeData = await getRecipes(page);
 
-          if (!active) return;
+          // Homepage or externally supplied recipes
 
-          setTotalPages(recipeData.totalPages);
+          if (!hasSuppliedRecipes) {
 
-          if (page > recipeData.totalPages) {
-            setPage(recipeData.totalPages);
-            return;
+            const recipeData = await getRecipes(currentPage);
+
+            if (!active) return;
+
+            setRecipes(recipeData.recipes);
+            setTotalPages(recipeData.totalPages);
           }
 
-          setRecipes(recipeData.recipes);
+          // Load favorite IDs only when needed
 
-          // Retrieve the logged-in user's favorite IDs.
-          if (user) {
+          if (user && showFavoriteButton) {
+
             try {
+
               const savedIds = await getFavorites(user.id);
 
               if (active) {
                 setFavoriteIds(savedIds.map(Number));
               }
+
             } catch (err) {
+
               console.error(
                 "Failed to load favorite IDs:",
                 err
@@ -106,21 +136,28 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
                 setFavoritesLoadError(true);
               }
             }
-          } else {
+
+          } else if (active) {
+
             setFavoriteIds([]);
           }
         }
+
       } catch (err) {
+
         console.error("Failed to load recipes:", err);
 
         if (active) {
-          setLoadError(
+
+          setError(
             onlyFavorites
               ? "Could not load saved favorites."
               : "Could not load recipes."
           );
         }
+
       } finally {
+
         if (active) {
           setLoading(false);
         }
@@ -132,42 +169,23 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
     return () => {
       active = false;
     };
-  }, [onlyFavorites, page, retryCount]);
 
-  // Change the selected recipe page.
-  function changePage(newPage) {
-    if (
-      onlyFavorites ||
-      loading ||
-      busyIds.length > 0 ||
-      newPage < 1 ||
-      newPage > totalPages ||
-      newPage === page
-    ) {
-      return;
-    }
+  }, [
+    onlyFavorites,
+    hasSuppliedRecipes,
+    showFavoriteButton,
+    displayOnly,
+    currentPage,
+  ]);
 
-    setSelectedRecipeId(null);
-    setLoading(true);
-    setPage(newPage);
+  // Add or remove a favorite
 
-    // Scroll back to the top when changing pages.
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    window.scrollTo({
-      top: 0,
-      behavior: reduceMotion ? "instant" : "smooth",
-    });
-  }
-
-  // Add or remove a favorite.
   async function toggleFavorite(recipeId) {
+
     const user = getCurrentUser();
 
-    // Ask the user to log in before saving favorites.
     if (!user) {
+
       navigate("/login", {
         state: {
           message: "Please log in to save your favorite recipes.",
@@ -191,7 +209,9 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
     setError("");
 
     try {
+
       if (isFavorite) {
+
         await removeFavorite(user.id, recipeId);
 
         setFavoriteIds((current) =>
@@ -199,13 +219,16 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
         );
 
         if (onlyFavorites) {
+
           setRecipes((current) =>
             current.filter(
               (recipe) => Number(recipe.id) !== recipeId
             )
           );
         }
+
       } else {
+
         await addFavorite(user.id, recipeId);
 
         setFavoriteIds((current) =>
@@ -214,212 +237,362 @@ function Recipes({ onlyFavorites = false, emptyState = null }) {
             : [...current, recipeId]
         );
       }
+
     } catch (err) {
+
       console.error("Failed to update favorite:", err);
 
       setError(
         "Could not update this favorite. Please try again."
       );
+
     } finally {
+
       setBusyIds((current) =>
         current.filter((id) => id !== recipeId)
       );
     }
   }
 
-  // Display a maximum of five page numbers.
-  const startPage = Math.max(
-    1,
-    Math.min(page - 2, totalPages - 4)
-  );
+  // Navigate to a specific recipe page
 
-  const pageNumbers = Array.from(
-    { length: Math.min(5, totalPages) },
-    (_, index) => startPage + index
-  );
+  function goToPage(page) {
 
-  const paginationDisabled =
-    loading || busyIds.length > 0;
+    if (
+      page < 1 ||
+      page > totalPages ||
+      page === currentPage
+    ) {
+      return;
+    }
 
-  // Find the recipe selected for the details pop-up.
+    setSelectedRecipeId(null);
+    setLoading(true);
+    setCurrentPage(page);
+  }
+
+  // Generate visible pagination numbers
+
+  function getPageNumbers() {
+
+    // Display all pages when there are six or fewer
+
+    if (totalPages <= 6) {
+
+      return Array.from(
+        { length: totalPages },
+        (_, index) => index + 1
+      );
+    }
+
+    // Display the first four pages
+
+    if (currentPage <= 4) {
+
+      return [
+        1,
+        2,
+        3,
+        4,
+        "end",
+        totalPages,
+      ];
+    }
+
+    // Display the last four pages
+
+    if (currentPage >= totalPages - 3) {
+
+      return [
+        1,
+        "start",
+        totalPages - 3,
+        totalPages - 2,
+        totalPages - 1,
+        totalPages,
+      ];
+    }
+
+    // Display the current page and surrounding pages
+
+    return [
+      1,
+      "start",
+      currentPage - 1,
+      currentPage,
+      currentPage + 1,
+      "end",
+      totalPages,
+    ];
+  }
+
+  // Loading state
+
+  if (!displayOnly && loading) {
+
+    return (
+      <div className="recipe-message" role="status">
+        Loading recipes...
+      </div>
+    );
+  }
+
+  // Recipe loading error
+
+  if (!displayOnly && error && recipes.length === 0) {
+
+    return (
+      <div className="recipe-message" role="alert">
+        {error}
+      </div>
+    );
+  }
+
+  // Favorites loading error
+
+  if (
+    !displayOnly &&
+    onlyFavorites &&
+    favoritesLoadError
+  ) {
+
+    return (
+      <div className="recipe-message" role="alert">
+        Could not load your favorites. Please try again.
+      </div>
+    );
+  }
+
   const selectedRecipe = recipes.find(
     (recipe) => Number(recipe.id) === selectedRecipeId
   );
 
   return (
     <>
-      {error && (
+
+      {!displayOnly && error && (
         <p className="recipe-error" role="alert">
           {error}
         </p>
       )}
 
-      {favoritesLoadError && (
+      {!displayOnly && favoritesLoadError && (
         <p className="recipe-error" role="alert">
           Could not load your saved favorites.
           Please refresh the page to try again.
         </p>
       )}
 
-      {loading ? (
-        <div className="recipe-message" role="status">
-          Loading recipes...
-        </div>
-      ) : loadError ? (
-        <div className="recipe-message" role="alert">
-          <p>{loadError}</p>
+      {recipes.length === 0 ? (
 
-          <button
-            type="button"
-            className="recipe-retry"
-            onClick={() => {
-              setLoading(true);
-              setRetryCount((current) => current + 1);
-            }}
-          >
-            Try again
-          </button>
-        </div>
-      ) : recipes.length === 0 ? (
-        onlyFavorites ? (
-          emptyState
-        ) : (
+        emptyState ?? (
           <div className="recipe-message">
             No recipes found.
           </div>
         )
+
       ) : (
+
         <section
           className="recipe-grid"
           aria-label={
-            onlyFavorites ? "Favorite recipes" : "Recipes"
+            onlyFavorites
+              ? "Favorite recipes"
+              : "Recipes"
           }
         >
+
           {recipes.map((recipe) => {
+
             const recipeId = Number(recipe.id);
-            const favorited = favoriteIds.includes(recipeId);
+
+            const favorited =
+              favoriteIds.includes(recipeId);
 
             return (
+
               <article
                 className="recipe-card"
                 key={recipe.id}
-                onClick={() => setSelectedRecipeId(recipeId)}
+                onClick={() =>
+                  setSelectedRecipeId(recipeId)
+                }
               >
-                <button
-                  type="button"
-                  className={`recipe-star${
-                    favorited ? " recipe-star--active" : ""
-                  }`}
-                  aria-label={`${
-                    favorited ? "Remove" : "Add"
-                  } ${recipe.name} ${
-                    favorited ? "from" : "to"
-                  } favorites`}
-                  aria-pressed={favorited}
-                  disabled={
-                    busyIds.includes(recipeId) ||
-                    favoritesLoadError
-                  }
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    toggleFavorite(recipeId);
-                  }}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    aria-hidden="true"
-                  >
-                    <path d="m12 2.8 2.87 5.81 6.41.93-4.64 4.52 1.1 6.38L12 17.43l-5.74 3.01 1.1-6.38L2.72 9.54l6.41-.93L12 2.8Z" />
-                  </svg>
-                </button>
 
-                {/* Recipe image with cuisine fallback. */}
+                {/* Favorite button */}
+
+                {showFavoriteButton && (
+
+                  <button
+                    type="button"
+                    className={`recipe-star${
+                      favorited
+                        ? " recipe-star--active"
+                        : ""
+                    }`}
+                    aria-label={`${
+                      favorited ? "Remove" : "Add"
+                    } ${recipe.name} ${
+                      favorited ? "from" : "to"
+                    } favorites`}
+                    aria-pressed={favorited}
+                    disabled={
+                      busyIds.includes(recipeId) ||
+                      favoritesLoadError
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleFavorite(recipeId);
+                    }}
+                  >
+
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      aria-hidden="true"
+                    >
+                      <path d="m12 2.8 2.87 5.81 6.41.93-4.64 4.52 1.1 6.38L12 17.43l-5.74 3.01 1.1-6.38L2.72 9.54l6.41-.93L12 2.8Z" />
+                    </svg>
+
+                  </button>
+
+                )}
+
+                {/* Recipe image */}
+
                 <div className="recipe-image">
-                  <RecipeImage recipe={recipe} />
+
+                  <RecipeImage
+                    recipe={recipe}
+                    loading="lazy"
+                  />
+
                 </div>
 
+                {/* Recipe information */}
+
                 <div className="recipe-content">
+
                   <span className="recipe-category">
-                    {recipe.meal_type} • {recipe.difficulty} •{" "}
+
+                    {recipe.meal_type} •{" "}
+                    {recipe.difficulty} •{" "}
                     {recipe.prep_time} min
+
                   </span>
 
                   <h3 className="recipe-title">
                     {recipe.name}
                   </h3>
+
                 </div>
+
               </article>
+
             );
           })}
+
         </section>
+
       )}
 
-      {/* Pagination: only displayed on the homepage. */}
-      {!onlyFavorites && totalPages > 1 && (
-        <nav
-          className="recipe-pagination"
-          aria-label="Recipe pagination"
-        >
-          <div className="pagination-buttons">
-            {/* Previous page button. */}
+      {/* Pagination: homepage only */}
+
+      {!onlyFavorites &&
+        !hasSuppliedRecipes &&
+        !error &&
+        totalPages > 1 && (
+
+          <nav
+            className="recipe-pagination"
+            aria-label="Recipe pagination"
+          >
+
+            {/* Previous page arrow */}
+
             <button
               type="button"
+              className="pagination-arrow"
               aria-label="Previous page"
-              disabled={paginationDisabled || page === 1}
-              onClick={() => changePage(page - 1)}
+              disabled={currentPage === 1}
+              onClick={() => goToPage(currentPage - 1)}
             >
-              ←
+
+              ‹
+
             </button>
 
-            {/* Numbered page buttons. */}
-            {pageNumbers.map((pageNumber) => (
-              <button
-                type="button"
-                key={pageNumber}
-                className={
-                  page === pageNumber
-                    ? "pagination-active"
-                    : ""
-                }
-                aria-current={
-                  page === pageNumber ? "page" : undefined
-                }
-                aria-label={`Page ${pageNumber}`}
-                disabled={paginationDisabled}
-                onClick={() => changePage(pageNumber)}
-              >
-                {pageNumber}
-              </button>
-            ))}
+            {/* Page numbers */}
 
-            {/* Next page button. */}
+            {getPageNumbers().map((page) =>
+
+              typeof page === "string" ? (
+
+                <span
+                  key={page}
+                  className="pagination-dots"
+                >
+
+                  ...
+
+                </span>
+
+              ) : (
+
+                <button
+                  key={page}
+                  type="button"
+                  className={`pagination-number${
+                    currentPage === page
+                      ? " pagination-active"
+                      : ""
+                  }`}
+                  aria-label={`Page ${page}`}
+                  aria-current={
+                    currentPage === page
+                      ? "page"
+                      : undefined
+                  }
+                  onClick={() => goToPage(page)}
+                >
+
+                  {page}
+
+                </button>
+
+              )
+            )}
+
+            {/* Next page arrow */}
+
             <button
               type="button"
+              className="pagination-arrow"
               aria-label="Next page"
-              disabled={
-                paginationDisabled || page >= totalPages
-              }
-              onClick={() => changePage(page + 1)}
+              disabled={currentPage === totalPages}
+              onClick={() => goToPage(currentPage + 1)}
             >
-              →
-            </button>
-          </div>
 
-          <p className="pagination-info" aria-live="polite">
-            Page {page} of {totalPages}
-          </p>
-        </nav>
+              ›
+
+            </button>
+
+          </nav>
+
       )}
 
-      {/* Recipe details pop-up. */}
+      {/* Reuse existing recipe detail component */}
+
       {selectedRecipe && (
+
         <RecipeCard
           recipe={selectedRecipe}
           onClose={() => setSelectedRecipeId(null)}
         />
+
       )}
+
     </>
   );
 }
