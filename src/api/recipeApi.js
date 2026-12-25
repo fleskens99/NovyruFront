@@ -57,3 +57,8 @@ export function getRecipes(page = 1) {
 
   return recipesCache.get(page);
 }
+
+export async function createRecipe(recipe) {
+  const { data } = await api.post("/recipes", recipe);
+  return data;
+}

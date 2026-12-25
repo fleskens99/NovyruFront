@@ -5,6 +5,7 @@ import { getAccountData } from "../api/accountApi";
 import { getCurrentUser } from "../api/helper/auth";
 import { logoutUser } from "../api/userApi";
 
+import CreateRecipeDialog from "../features/recipe/CreateRecipeDialog";
 import Recipes from "../features/recipe/Recipes";
 
 import "../Styling/Account.css";
@@ -45,8 +46,8 @@ export default function AccountPage({ onCreateRecipe }) {
 
   const [requestId, setRequestId] = useState(0);
 
-  const [showCreationNotice, setShowCreationNotice] =
-    useState(false);
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState(false);
 
   const [isLoggingOut, setIsLoggingOut] =
     useState(false);
@@ -117,8 +118,6 @@ export default function AccountPage({ onCreateRecipe }) {
 
     setRequest({ status: "loading" });
 
-    setShowCreationNotice(false);
-
     setRequestId((id) => id + 1);
   }
 
@@ -163,18 +162,19 @@ export default function AccountPage({ onCreateRecipe }) {
     }
   }
 
-  // Connect recipe creation later
-
   function createRecipe() {
-
+    setCreated(false);
     if (onCreateRecipe) {
-
       onCreateRecipe();
-
     } else {
-
-      setShowCreationNotice(true);
+      setCreating(true);
     }
+  }
+
+  function recipeCreated() {
+    setCreating(false);
+    setCreated(true);
+    retry();
   }
 
   return (
@@ -257,6 +257,19 @@ export default function AccountPage({ onCreateRecipe }) {
 
         )}
 
+        {creating && (
+          <CreateRecipeDialog
+            onCancel={() => setCreating(false)}
+            onCreated={recipeCreated}
+          />
+        )}
+
+        {created && (
+          <p className="account-creation-notice" role="status">
+            Recipe created successfully.
+          </p>
+        )}
+
         {/* Account information */}
 
         {request.status === "success" && (
@@ -264,7 +277,6 @@ export default function AccountPage({ onCreateRecipe }) {
           <AccountContent
             {...request.data}
             onCreateRecipe={createRecipe}
-            showCreationNotice={showCreationNotice}
           />
 
         )}
@@ -281,7 +293,6 @@ function AccountContent({
   statistics,
   recipes,
   onCreateRecipe,
-  showCreationNotice,
 }) {
 
   const hasRecipes = statistics.recipesCreated > 0;
@@ -387,17 +398,6 @@ function AccountContent({
           )}
 
         </div>
-
-        {showCreationNotice && (
-
-          <p
-            className="account-creation-notice"
-            role="status"
-          >
-            Recipe creation is not available yet.
-          </p>
-
-        )}
 
         {/* Reuse the general Recipes component */}
 
