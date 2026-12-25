@@ -35,3 +35,8 @@
   .page-header { margin-bottom: 28px; }
   .page-header h1 { font-size: 31px; }
 }
+
+/* Remove the gap above the footer on Favorites only. */
+.site-main:has(> .page-shell) + .footer {
+  margin-top: 0;
+}

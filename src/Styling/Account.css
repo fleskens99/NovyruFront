@@ -1,0 +1,380 @@
+/* =========================================================
+   ACCOUNT: PAGE LAYOUT
+   ========================================================= */
+
+.account-page {
+  --account-background: #faf5eb;
+  --account-surface: #fdfcf8;
+  --account-border: #ded8cb;
+  --account-accent: #ae401d;
+  --account-muted: #74685c;
+
+  min-height: calc(100vh - 64px);
+  background: var(--account-background);
+  color: #2d2117;
+}
+
+.account-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px clamp(20px, 3vw, 36px) 36px;
+}
+
+.site-main:has(.account-page) + .footer {
+  margin-top: 0;
+}
+
+.account-title,
+.account-profile h2,
+.account-recipes h2,
+.account-message h2,
+.account-stat-value {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #2d2117;
+}
+
+.account-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.45rem);
+  line-height: 1.15;
+}
+
+
+/* =========================================================
+   ACCOUNT: HEADER AND LOGOUT
+   ========================================================= */
+
+.account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.account-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  padding: 10px 20px;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  background-color: #dc2626;
+  color: #ffffff;
+
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  box-shadow: 0 2px 4px rgb(61 45 27 / 8%);
+}
+
+.account-logout-btn:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.account-logout-btn:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 3px;
+}
+
+.account-logout-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.account-logout-error {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  background-color: #fef2f2;
+  color: #b91c1c;
+
+  font-size: 0.875rem;
+}
+
+
+/* =========================================================
+   ACCOUNT: PROFILE
+   ========================================================= */
+
+.account-panel,
+.account-stat {
+  border: 1px solid var(--account-border);
+  border-radius: 18px;
+  background: var(--account-surface);
+  box-shadow:
+    0 2px 3px rgb(61 45 27 / 4%),
+    0 10px 24px rgb(61 45 27 / 6%);
+}
+
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 120px;
+  padding: 22px;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--account-accent);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.account-profile-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-profile h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+}
+
+.account-profile p,
+.account-recipes-header p {
+  margin: 0;
+  color: var(--account-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.account-profile .account-profile-note {
+  margin-top: 8px;
+}
+
+
+/* =========================================================
+   ACCOUNT: STATISTICS
+   ========================================================= */
+
+.account-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 118px;
+  padding: 18px 19px;
+}
+
+.account-stat-value {
+  margin: 12px 0 3px;
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.account-stat-label {
+  color: var(--account-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.account-stat-icon {
+  display: block;
+  color: var(--account-accent);
+  font-size: 24px;
+  line-height: 20px;
+}
+
+
+/* =========================================================
+   ACCOUNT: USER RECIPES
+   ========================================================= */
+
+.account-recipes {
+  margin-top: 44px;
+}
+
+.account-recipes-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 23px;
+}
+
+.account-recipes h2 {
+  margin: 0 0 4px;
+  font-size: clamp(1.6rem, 2.7vw, 2rem);
+  line-height: 1.2;
+}
+
+
+/* Recipe creation buttons */
+
+.account-page .btn-orange {
+  background: var(--account-accent);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  padding: 10px 16px;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgb(61 45 27 / 8%);
+}
+
+.account-page .btn-orange:hover {
+  background: #913415;
+}
+
+.account-plus {
+  font-size: 1.15rem;
+  line-height: 0.8;
+  font-weight: 400;
+}
+
+
+/* Empty rectangle */
+
+.account-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  padding: 24px;
+  border: 1px dashed var(--account-border);
+  border-radius: 18px;
+  background: var(--account-surface);
+}
+
+
+/* Reuse existing recipe styling */
+
+.account-recipes .recipe-grid {
+  padding: 0;
+}
+
+.account-recipes .recipe-card {
+  background: var(--account-surface);
+  border-color: var(--account-border);
+}
+
+.account-recipes-header .account-create-btn {
+  margin-left: auto;
+}
+
+
+/* =========================================================
+   ACCOUNT: LOADING AND ERROR STATES
+   ========================================================= */
+
+.account-creation-notice {
+  margin: 0 0 16px;
+  color: var(--account-muted);
+  font-size: 0.875rem;
+}
+
+.account-message {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.account-message h2 {
+  margin: 0 0 8px;
+}
+
+.account-message p {
+  margin: 0 0 18px;
+  color: var(--account-muted);
+}
+
+
+/* =========================================================
+   ACCOUNT: RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+  .account-container {
+    padding-top: 24px;
+  }
+
+  .account-header {
+    gap: 12px;
+  }
+
+  .account-logout-btn {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+  }
+
+  .account-profile {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .account-avatar {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  .account-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .account-stat {
+    min-height: auto;
+  }
+
+  .account-recipes {
+    margin-top: 32px;
+  }
+
+  .account-empty {
+    min-height: 205px;
+  }
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY: REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .account-logout-btn {
+    transition: none;
+  }
+
+}
