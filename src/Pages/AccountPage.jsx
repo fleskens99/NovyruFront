@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { deleteRecipe } from "../api/recipeApi";
 import { getAccountData } from "../api/accountApi";
 import { getCurrentUser } from "../api/helper/auth";
 import { logoutUser } from "../api/userApi";
 
 import CreateRecipeDialog from "../features/recipe/CreateRecipeDialog";
+import PersonalRecipeContent from "../features/recipe/PersonalRecipeContent";
 import Recipes from "../features/recipe/Recipes";
 
 import "../Styling/Account.css";
@@ -46,8 +48,10 @@ export default function AccountPage({ onCreateRecipe }) {
 
   const [requestId, setRequestId] = useState(0);
 
-  const [creating, setCreating] = useState(false);
-  const [created, setCreated] = useState(false);
+  const [editor, setEditor] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [isLoggingOut, setIsLoggingOut] =
     useState(false);
@@ -162,18 +166,52 @@ export default function AccountPage({ onCreateRecipe }) {
     }
   }
 
-  function createRecipe() {
-    setCreated(false);
-    if (onCreateRecipe) {
-      onCreateRecipe();
-    } else {
-      setCreating(true);
+  async function handleDelete(recipe) {
+    if (deleting) return;
+    if (!window.confirm(`Delete “${recipe.name}” and its ingredients? This cannot be undone.`)) {
+      return;
+    }
+
+    setDeleting(true);
+    setNotice("");
+    setDeleteError("");
+    try {
+      await deleteRecipe(recipe.id);
+      setNotice("Recipe deleted.");
+      retry();
+    } catch (error) {
+      if (error.response?.status === 401) {
+        retry(); // The existing account request handles expired sessions.
+      } else if (error.response?.status === 404) {
+        setNotice("Recipe no longer available.");
+        retry();
+      } else {
+        setDeleteError("Could not confirm deletion. Refresh your account before trying again.");
+      }
+    } finally {
+      setDeleting(false);
     }
   }
 
-  function recipeCreated() {
-    setCreating(false);
-    setCreated(true);
+  function createRecipe() {
+    setNotice("");
+    setDeleteError("");
+    if (onCreateRecipe) {
+      onCreateRecipe();
+    } else {
+      setEditor({ recipe: null });
+    }
+  }
+
+  function editRecipe(recipe) {
+    setNotice("");
+    setDeleteError("");
+    setEditor({ recipe });
+  }
+
+  function recipeSaved() {
+    setNotice(editor.recipe ? "Recipe updated." : "Recipe created successfully.");
+    setEditor(null);
     retry();
   }
 
@@ -195,7 +233,7 @@ export default function AccountPage({ onCreateRecipe }) {
             type="button"
             className="account-logout-btn"
             onClick={handleLogout}
-            disabled={isLoggingOut}
+            disabled={isLoggingOut || deleting}
           >
 
             {isLoggingOut ? "Logging out..." : "Log out"}
@@ -257,16 +295,21 @@ export default function AccountPage({ onCreateRecipe }) {
 
         )}
 
-        {creating && (
+        {editor && (
           <CreateRecipeDialog
-            onCancel={() => setCreating(false)}
-            onCreated={recipeCreated}
+            initialRecipe={editor.recipe}
+            onCancel={() => setEditor(null)}
+            onSaved={recipeSaved}
           />
         )}
 
-        {created && (
+        {deleteError && (
+          <p className="account-logout-error" role="alert">{deleteError}</p>
+        )}
+
+        {notice && (
           <p className="account-creation-notice" role="status">
-            Recipe created successfully.
+            {notice}
           </p>
         )}
 
@@ -277,6 +320,9 @@ export default function AccountPage({ onCreateRecipe }) {
           <AccountContent
             {...request.data}
             onCreateRecipe={createRecipe}
+            onEditRecipe={editRecipe}
+            onDeleteRecipe={handleDelete}
+            deleting={deleting || isLoggingOut}
           />
 
         )}
@@ -293,6 +339,9 @@ function AccountContent({
   statistics,
   recipes,
   onCreateRecipe,
+  onEditRecipe,
+  onDeleteRecipe,
+  deleting,
 }) {
 
   const hasRecipes = statistics.recipesCreated > 0;
@@ -382,6 +431,7 @@ function AccountContent({
               className="btn-orange account-create-btn"
               type="button"
               onClick={onCreateRecipe}
+              disabled={deleting}
             >
 
               <span
@@ -406,6 +456,14 @@ function AccountContent({
           <Recipes
             recipes={recipes}
             showFavoriteButton={false}
+            renderCardContent={(recipe) => (
+              <PersonalRecipeContent
+                recipe={recipe}
+                onEdit={onEditRecipe}
+                onDelete={onDeleteRecipe}
+                deleting={deleting}
+              />
+            )}
           />
 
         ) : (
@@ -416,6 +474,7 @@ function AccountContent({
               className="btn-orange account-create-btn"
               type="button"
               onClick={onCreateRecipe}
+              disabled={deleting}
             >
               Create new recipe
             </button>

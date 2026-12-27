@@ -28,7 +28,11 @@ function parseIngredient(line, index) {
   return { name, quantity, unit };
 }
 
-export function buildRecipe(form) {
+export function ingredientLine({ quantity, unit, name }) {
+  return [quantity, unit, name].filter(value => value != null && value !== "").join(" ");
+}
+
+export function buildRecipe(form, previous = []) {
   const data = new FormData(form);
   const name = data.get("name").trim();
   const ingredients = lines(data.get("ingredients"));
@@ -49,7 +53,17 @@ export function buildRecipe(form) {
     servings: Number(data.get("servings")),
     difficulty: data.get("difficulty"),
     meal_type: data.get("meal_type").trim(),
-    ingredients: ingredients.map(parseIngredient),
+    ingredients: ingredients.map((line, index) => {
+      // Preserve stored categories and uncommon units when editing existing lines.
+      const original = previous.find(item => ingredientLine(item) === line);
+      if (original) {
+        const { name, quantity, unit, category } = original;
+        return { name, quantity, unit, category };
+      }
+      const parsed = parseIngredient(line, index);
+      const sameName = previous.find(item => item.name === parsed.name);
+      return { ...parsed, category: sameName?.category };
+    }),
     instructions,
   };
 }

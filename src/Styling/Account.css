@@ -378,3 +378,116 @@
   }
 
 }
+/* Personal recipe tiles */
+.account-recipes .recipe-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 3px 8px rgb(61 45 27 / 7%);
+}
+
+.account-recipes .recipe-image {
+  border-radius: 0;
+}
+
+.personal-summary {
+  flex: 1;
+  padding: 16px 14px;
+  overflow-wrap: anywhere;
+}
+
+.personal-category {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #efe9d9;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.personal-summary h3 {
+  margin: 0 0 12px;
+  font: bold 1.15rem/1.3 Georgia, serif;
+}
+
+.personal-category + h3 {
+  margin-top: 12px;
+}
+
+.personal-meta,
+.personal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--account-muted);
+  font-size: 0.8rem;
+}
+
+.personal-meta span,
+.personal-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.personal-meta svg,
+.personal-actions svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.personal-actions {
+  gap: 4px;
+  padding: 10px;
+  border-top: 1px solid var(--account-border);
+  cursor: default;
+}
+
+.personal-actions button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font-weight: 500;
+}
+
+.personal-actions .personal-edit {
+  border-color: var(--account-border);
+  background: var(--account-background);
+  color: #66594d;
+  box-shadow: 0 1px 3px #39270e1f;
+  cursor: pointer;
+}
+
+.personal-actions .personal-edit:hover:not(:disabled) {
+  background: #efe9d9;
+}
+
+.personal-delete {
+  color: #b1281d;
+}
+
+.personal-delete:hover:not(:disabled) {
+  background: #fce9e3;
+}
+
+.personal-actions button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.personal-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}

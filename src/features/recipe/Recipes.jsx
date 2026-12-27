@@ -21,6 +21,7 @@ function Recipes({
   emptyState = null,
   recipes: suppliedRecipes,
   showFavoriteButton = true,
+  renderCardContent,
 }) {
 
   const navigate = useNavigate();
@@ -472,21 +473,23 @@ function Recipes({
 
                 {/* Recipe information */}
 
-                <div className="recipe-content">
+                {renderCardContent ? renderCardContent(recipe) : (
+                  <div className="recipe-content">
 
-                  <span className="recipe-category">
+                    <span className="recipe-category">
 
-                    {recipe.meal_type} •{" "}
-                    {recipe.difficulty} •{" "}
-                    {recipe.prep_time} min
+                      {recipe.meal_type} •{" "}
+                      {recipe.difficulty} •{" "}
+                      {recipe.prep_time} min
 
-                  </span>
+                    </span>
 
-                  <h3 className="recipe-title">
-                    {recipe.name}
-                  </h3>
+                    <h3 className="recipe-title">
+                      {recipe.name}
+                    </h3>
 
-                </div>
+                  </div>
+                )}
 
               </article>
 
