@@ -1,4 +1,11 @@
 export default function PersonalRecipeContent({ recipe, onEdit, onDelete, deleting }) {
+  function handleAction(action) {
+    return (event) => {
+      event.stopPropagation();
+      action(recipe);
+    };
+  }
+
   return (
     <>
       <div className="personal-summary">
@@ -29,14 +36,13 @@ export default function PersonalRecipeContent({ recipe, onEdit, onDelete, deleti
         </div>
       </div>
 
-      {/* Keep action clicks from opening the recipe details. */}
-      <div className="personal-actions" onClick={(event) => event.stopPropagation()}>
+      <div className="personal-actions">
         <button
           type="button"
           className="personal-edit"
           aria-label={`Edit ${recipe.name}`}
           disabled={deleting}
-          onClick={() => onEdit(recipe)}
+          onClick={handleAction(onEdit)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m3 17 13-13a3 3 0 0 1 4 4L7 21l-5 1Z M14 6l4 4" />
@@ -48,7 +54,7 @@ export default function PersonalRecipeContent({ recipe, onEdit, onDelete, deleti
           className="personal-delete"
           aria-label={`Delete ${recipe.name}`}
           disabled={deleting}
-          onClick={() => onDelete(recipe)}
+          onClick={handleAction(onDelete)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7" />

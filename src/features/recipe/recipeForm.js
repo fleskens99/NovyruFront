@@ -11,13 +11,12 @@ function lines(text) {
 
 // "200 g pasta" has a unit, while "2 eggs" only has a count.
 function parseIngredient(line, index) {
-  const match = line.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);
-  if (!match || !Number.isFinite(Number(match[1].replace(",", ".")))) {
+  const [amount, ...words] = line.split(/\s+/);
+  const quantity = Number(amount.replace(",", "."));
+  if (!/^\d+(?:[.,]\d+)?$/.test(amount) || !Number.isFinite(quantity) || !words.length) {
     throw new Error(`Ingredient ${index + 1} needs an amount and a name, like 200 g pasta or 2 eggs.`);
   }
 
-  const quantity = Number(match[1].replace(",", "."));
-  const words = match[2].split(/\s+/);
   const unit = units.has(words[0].toLowerCase()) ? words.shift() : null;
   const name = words.join(" ");
 

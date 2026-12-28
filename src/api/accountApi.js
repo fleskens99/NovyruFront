@@ -1,22 +1,22 @@
-import api from "./axiosApi";
+import api from "./axiosApi.js";
 
 export async function getAccountData(userId, config) {
-  const response = await api.get(
-    `/users/${encodeURIComponent(userId)}/account`,
-    config
-  );
+  const id = Number(userId);
+  if (id !== userId || !Number.isSafeInteger(id) || id < 1) {
+    throw new Error("Invalid account ID");
+  }
 
-  const account = response.data?.data ?? response.data;
+  const { data } = await api.get(`/users/${id}/account`, config);
+  const account = data?.data ?? data;
+  const { user, statistics, recipes } = account ?? {};
 
   if (
-    !account?.user ||
-    typeof account.user.name !== "string" ||
-    typeof account.user.email !== "string" ||
-    !account.statistics ||
-    !Number.isFinite(account.statistics.recipesCreated) ||
-    !Number.isFinite(account.statistics.recipesFavorited) ||
-    !Number.isFinite(account.statistics.totalMinutes) ||
-    !Array.isArray(account.recipes)
+    typeof user?.name !== "string" ||
+    typeof user.email !== "string" ||
+    !Number.isFinite(statistics?.recipesCreated) ||
+    !Number.isFinite(statistics.recipesFavorited) ||
+    !Number.isFinite(statistics.totalMinutes) ||
+    !Array.isArray(recipes)
   ) {
     throw new Error("Invalid account response");
   }
