@@ -9,3 +9,7 @@ export const loginUser = (userData) => {
   return api.post("/users/login", userData)
     .then(response => response.data);
 };
+
+export const logoutUser = () => {
+  return api.post("/users/logout");
+};

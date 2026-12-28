@@ -200,39 +200,38 @@
 
 /* =========================================================
    RECIPES: PAGINATION
-   Navigation between recipe pages.
+   Horizontal navigation between recipe pages.
    ========================================================= */
 
 .recipe-pagination {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-
-  gap: 12px;
-  padding: 24px 16px 40px;
-}
-
-.pagination-buttons {
-  display: flex;
   justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 
   gap: 8px;
+  padding: 32px 16px;
+
+  width: 100%;
 }
 
-.pagination-buttons button,
+/* Pagination buttons */
+
+.recipe-pagination button,
 .recipe-retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  min-width: 42px;
-  min-height: 42px;
-  padding: 0 12px;
+  flex-shrink: 0;
+
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
 
   border: 1px solid var(--color-border);
-  border-radius: 9px;
+  border-radius: 8px;
 
   background-color: var(--color-cream);
   color: var(--color-text);
@@ -242,44 +241,67 @@
 
   cursor: pointer;
 
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-/* Hover effect. */
-.pagination-buttons button:hover:not(:disabled),
+/* Hover effect */
+
+.recipe-pagination button:hover:not(:disabled),
 .recipe-retry:hover {
   background-color: var(--color-cream-hover);
 }
 
-/* Currently selected page. */
-.pagination-buttons button.pagination-active {
+/* Current page */
+
+.recipe-pagination .pagination-active {
   background-color: var(--color-orange);
   border-color: var(--color-orange);
-  color: #241b15;
+  color: #ffffff;
 }
 
-.pagination-buttons button.pagination-active:hover:not(:disabled) {
+.recipe-pagination .pagination-active:hover:not(:disabled) {
   background-color: var(--color-orange-hover);
+  border-color: var(--color-orange-hover);
 }
 
-/* Disabled page buttons. */
-.pagination-buttons button:disabled {
-  opacity: 0.45;
+/* Previous and next arrows */
+
+.recipe-pagination .pagination-arrow {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Dots between visible page numbers */
+
+.pagination-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 4px;
+
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Disabled navigation buttons */
+
+.recipe-pagination button:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* Keyboard accessibility. */
-.pagination-buttons button:focus-visible,
+/* Keyboard accessibility */
+
+.recipe-pagination button:focus-visible,
 .recipe-retry:focus-visible {
   outline: 2px solid var(--color-orange);
   outline-offset: 3px;
-}
-
-/* Page counter underneath the buttons. */
-.pagination-info {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.85rem;
 }
 
 
@@ -289,10 +311,12 @@
    ========================================================= */
 
 @media (max-width: 900px) {
+
   .recipe-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
+
 }
 
 
@@ -302,6 +326,7 @@
    ========================================================= */
 
 @media (max-width: 520px) {
+
   .recipe-grid {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -316,15 +341,29 @@
     right: 18px;
   }
 
-  .pagination-buttons {
-    gap: 5px;
+  .recipe-pagination {
+    gap: 4px;
+    padding: 24px 8px;
   }
 
-  .pagination-buttons button {
-    min-width: 36px;
-    min-height: 40px;
-    padding: 0 8px;
+  .recipe-pagination button {
+    min-width: 30px;
+    height: 34px;
+
+    padding: 0 4px;
+
+    font-size: 0.8rem;
   }
+
+  .recipe-pagination .pagination-arrow {
+    font-size: 1.3rem;
+  }
+
+  .pagination-dots {
+    padding: 0 2px;
+    font-size: 0.8rem;
+  }
+
 }
 
 
@@ -334,9 +373,10 @@
    ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   .recipe-card,
   .recipe-star,
-  .pagination-buttons button,
+  .recipe-pagination button,
   .recipe-retry {
     transition: none;
   }
@@ -345,4 +385,5 @@
   .recipe-star:hover {
     transform: none;
   }
+
 }

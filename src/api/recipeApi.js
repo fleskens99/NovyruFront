@@ -57,3 +57,17 @@ export function getRecipes(page = 1) {
 
   return recipesCache.get(page);
 }
+
+export async function createRecipe(recipe) {
+  const { data } = await api.post("/recipes", recipe);
+  return data;
+}
+
+
+export async function updateRecipe(recipeId, recipe) {
+  await api.put(`/recipes/${encodeURIComponent(recipeId)}`, recipe);
+}
+
+export async function deleteRecipe(recipeId) {
+  await api.delete(`/recipes/${encodeURIComponent(recipeId)}`);
+}

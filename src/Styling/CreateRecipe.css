@@ -1,0 +1,132 @@
+.create-recipe {
+  width: min(620px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--account-border);
+  border-radius: 12px;
+  color: #2d2117;
+  background: #fcf7ed;
+  box-shadow: 0 16px 54px #21170d38;
+  font-size: 0.8125rem;
+  overscroll-behavior: contain;
+}
+
+.create-recipe::backdrop {
+  background: rgb(12 9 8 / 80%);
+}
+
+body:has(.create-recipe[open]) {
+  overflow: hidden;
+}
+
+.create-recipe h2 {
+  margin: 0 30px 6px 0;
+  font: bold 1.4rem Georgia, serif;
+}
+
+.create-recipe p {
+  margin: 0 0 24px;
+  color: var(--account-muted);
+  line-height: 1.5;
+}
+
+.create-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--account-muted);
+  font-size: 1.25rem;
+}
+
+.create-recipe fieldset {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.create-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.create-recipe label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.create-recipe :is(input, textarea, select),
+.create-actions button {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--account-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px #39270e14;
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.create-recipe textarea {
+  resize: vertical;
+}
+
+.create-recipe :is(input, textarea, select):focus {
+  outline: 1px solid var(--account-accent);
+}
+
+.create-recipe [role="alert"] {
+  color: #982c13;
+}
+
+.create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.create-actions button {
+  width: auto;
+  font-weight: 600;
+}
+
+.create-actions .btn-orange {
+  background: var(--account-accent);
+  color: white;
+  border-color: transparent;
+}
+
+.create-actions .btn-orange:hover {
+  background: #903413;
+}
+
+.create-actions .btn-white:hover {
+  background: var(--color-cream);
+}
+
+.create-recipe button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 560px) {
+  .create-recipe { padding: 18px; }
+  .create-row { grid-auto-flow: row; }
+  .create-recipe :is(input, textarea, select) { font-size: 1rem; }
+  .create-row textarea { height: 120px; }
+}

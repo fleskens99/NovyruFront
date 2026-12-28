@@ -1,39 +1,66 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
 
 import App from "./App";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
 import FavoritePage from "./Pages/Favorite";
+import AccountPage from "./Pages/AccountPage";
 
 import ProtectedRoute from "./components/Common/ProtectedRoute";
 import Layout from "./components/Layout/Layout";
 
 import "./Styling/index.css";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(
+
   <React.StrictMode>
+
     <BrowserRouter>
+
       <Layout>
+
         <Routes>
-          <Route path="/" element={<App />} />
 
-          <Route path="/login" element={<Login />} />
+          {/* Homepage */}
 
-          <Route path="/register" element={<Register />} />
+          <Route
+            path="/"
+            element={<App />}
+          />
+
+          {/* Authentication */}
+
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+
+          <Route
+            path="/register"
+            element={<Register />}
+          />
+
+          {/* Account page */}
 
           <Route
             path="/account"
             element={
               <ProtectedRoute>
-                <div style={{ padding: "50px 24px", textAlign: "center" }}>
-                  <h1>My Account</h1>
-                  <p>Your account page is coming soon.</p>
-                </div>
+                <AccountPage />
               </ProtectedRoute>
             }
           />
+
+          {/* Favorites page */}
 
           <Route
             path="/favorites"
@@ -44,6 +71,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             }
           />
 
+          {/* Page not found */}
+
           <Route
             path="*"
             element={
@@ -53,8 +82,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
               </div>
             }
           />
+
         </Routes>
+
       </Layout>
+
     </BrowserRouter>
+
   </React.StrictMode>
 );
