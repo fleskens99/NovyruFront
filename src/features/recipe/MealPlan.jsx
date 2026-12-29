@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { getCurrentUser } from "../api/helper/auth";
-import * as planApi from "../api/mealPlanApi";
-import RecipeCard from "../features/recipe/RecipeCard";
-import "../Styling/MealPlan.css";
+import { getCurrentUser } from "../../api/helper/auth";
+import * as planApi from "../../api/mealPlan";
+import RecipeCard from "./RecipeCard";
+import "../../Styling/MealPlan.css";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const meals = ["Breakfast", "Lunch", "Dinner"];
@@ -75,9 +75,9 @@ export default function MealPlan({ favorites }) {
     }
   }
 
-  function deleteWeek() {
+  async function deleteWeek() {
     if (window.confirm(`Delete “${week.name}” (${week.start}) and all its planned meals?`)) {
-      save(() => planApi.deleteWeek(userId, week.start));
+      await save(() => planApi.deleteWeek(userId, week.start));
     }
   }
 
@@ -101,11 +101,11 @@ export default function MealPlan({ favorites }) {
             </label>
             <input aria-label="Week folder name" value={name} onChange={event => setName(event.target.value)}
               maxLength={100} placeholder="e.g. Week of Oct 1" />
-            <button aria-label="Create folder" title="Create folder" disabled={!start || !name.trim() || duplicate}>Create</button>
+            <button type="submit" aria-label="Create folder" title="Create folder" disabled={!start || !name.trim() || duplicate}>Create</button>
           </form>
           {duplicate && name.trim() && <p role="status">This week already has a folder. Choose a different date.</p>}
           {weeks.map(item => (
-            <button className="plan-folder" key={item.start} aria-pressed={week === item}
+            <button type="button" className="plan-folder" key={item.start} aria-pressed={week === item}
               onClick={() => setSelected(item.start)}>
               <span>{item.name || "Week"}<small>{item.start}</small></span><small>{item.entries.length}</small>
             </button>
@@ -115,7 +115,7 @@ export default function MealPlan({ favorites }) {
           <section className="plan-board" aria-label={week.name}>
             <div className="plan-title">
               <h2>{week.name || week.start}</h2>
-              <button onClick={deleteWeek}>Delete folder</button>
+              <button type="button" onClick={deleteWeek}>Delete folder</button>
             </div>
             {!favorites.length ? <p><Link to="/">Star a recipe</Link> to add it to this week.</p>
               : <MealForm key={week.start} favorites={favorites} entries={week.entries}
@@ -130,8 +130,8 @@ export default function MealPlan({ favorites }) {
                       const recipe = entry.recipe;
                       return (
                         <div className="plan-chip" key={entry.id}>
-                          <button title={recipe.name} onClick={() => setOpened(recipe)}>{recipe.name}</button>
-                          <button aria-label={`Remove ${recipe.name} from ${day} ${meal}`}
+                          <button type="button" title={recipe.name} onClick={() => setOpened(recipe)}>{recipe.name}</button>
+                          <button type="button" aria-label={`Remove ${recipe.name} from ${day} ${meal}`}
                             onClick={() => save(() => planApi.removeMeal(userId, entry.id))}>×</button>
                         </div>
                       );
@@ -176,7 +176,7 @@ function MealForm({ favorites, entries, onAdd }) {
         <select aria-label="Meal type" value={meal} onChange={event => setMeal(event.target.value)}>
           {meals.map(value => <option key={value}>{value}</option>)}
         </select>
-        <button disabled={!recipe || duplicate}>Add</button>
+        <button type="submit" disabled={!recipe || duplicate}>Add</button>
       </form>
       {duplicate && <p role="status">Already planned for {day} {meal.toLowerCase()}.</p>}
     </>

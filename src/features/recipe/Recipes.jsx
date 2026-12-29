@@ -166,7 +166,8 @@ function Recipes({
       }
     }
 
-    loadRecipes();
+    // The effect handles request failures internally and returns its cleanup synchronously.
+    void loadRecipes();
 
     return () => {
       active = false;
@@ -188,14 +189,12 @@ function Recipes({
 
     if (!user) {
 
-      navigate("/login", {
+      return navigate("/login", {
         state: {
           message: "Please log in to save your favorite recipes.",
           from: location.pathname,
         },
       });
-
-      return;
     }
 
     if (
@@ -444,7 +443,9 @@ function Recipes({
                     }
                     onClick={(event) => {
                       event.stopPropagation();
-                      toggleFavorite(recipeId);
+                      toggleFavorite(recipeId).catch(() => {
+                        setError("Could not update this favorite. Please try again.");
+                      });
                     }}
                   >
 
