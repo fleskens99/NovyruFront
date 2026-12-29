@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import MealPlan from "../features/recipe/MealPlan";
 import Recipes from "../features/recipe/Recipes";
 import "../Styling/Favorite.css";
 
@@ -20,6 +21,7 @@ export default function FavoritePage() {
 
         <Recipes
           onlyFavorites
+          renderAfterRecipes={(favorites) => <MealPlan favorites={favorites} />}
           emptyState={
             <section className="empty-state">
               <span
