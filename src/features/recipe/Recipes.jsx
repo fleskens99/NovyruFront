@@ -22,6 +22,7 @@ function Recipes({
   recipes: suppliedRecipes,
   showFavoriteButton = true,
   renderCardContent,
+  renderAfterRecipes,
 }) {
 
   const navigate = useNavigate();
@@ -584,6 +585,8 @@ function Recipes({
           </nav>
 
       )}
+
+      {renderAfterRecipes?.(recipes)}
 
       {/* Reuse existing recipe detail component */}
 
